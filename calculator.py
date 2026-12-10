@@ -9,8 +9,6 @@ def read_number(prompt):
     try:
         return int(text)
     except ValueError:
-        if text.lstrip("+-").replace("_", "").isdigit():
-            raise
         return float(text)
 
 
@@ -45,7 +43,7 @@ def main():
     try:
         first = read_number("Enter the first number: ")
         second = read_number("Enter the second number: ")
-    except (ValueError, EOFError, RuntimeError, OSError, KeyboardInterrupt):
+    except (ValueError, EOFError, RuntimeError, OSError):
         print("Error: please enter two valid numbers.")
         return 1
 
