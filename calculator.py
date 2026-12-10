@@ -5,10 +5,12 @@ def read_number(prompt):
     """Convert one typed line into a number."""
     text = input(prompt).strip()
     # int() is tried before float() so an integral operand stays an int and
-    # 5 + 3 prints 8 rather than 8.0; float() handles decimals and exponents.
+    # 5 + 3 prints 8 rather than 8.0; only a non-integral token uses float().
     try:
         return int(text)
     except ValueError:
+        if text.lstrip("+-").replace("_", "").isdigit():
+            raise
         return float(text)
 
 
@@ -43,15 +45,30 @@ def main():
     try:
         first = read_number("Enter the first number: ")
         second = read_number("Enter the second number: ")
-    except (ValueError, EOFError):
+    except (ValueError, EOFError, RuntimeError, OSError):
         print("Error: please enter two valid numbers.")
         return 1
 
-    print(f"Add: {add(first, second)}")
-    print(f"Subtract: {subtract(first, second)}")
-    print(f"Multiply: {multiply(first, second)}")
-    # Only the division is guarded, so the three results above stay printed
-    # when the divisor is zero or the quotient is too large for a float.
+    # Every result line is guarded on its own, so a result too large to show
+    # reports that instead of the value and the other three lines still print.
+    try:
+        print(f"Add: {add(first, second)}")
+    except OverflowError:
+        print("Add: result too large for a float")
+    except ValueError:
+        print("Add: result too large to print")
+    try:
+        print(f"Subtract: {subtract(first, second)}")
+    except OverflowError:
+        print("Subtract: result too large for a float")
+    except ValueError:
+        print("Subtract: result too large to print")
+    try:
+        print(f"Multiply: {multiply(first, second)}")
+    except OverflowError:
+        print("Multiply: result too large for a float")
+    except ValueError:
+        print("Multiply: result too large to print")
     try:
         print(f"Divide: {divide(first, second)}")
     except ZeroDivisionError:
